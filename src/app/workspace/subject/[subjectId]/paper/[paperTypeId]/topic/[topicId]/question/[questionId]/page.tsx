@@ -11,14 +11,24 @@ import { executeDevCommand } from '@/ai/flows/dev-commands';
 import { isDevCommand } from '@/lib/dev-commands-helpers';
 import type { ChatHistory } from '@/lib/types';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Maximize2, MessageSquare, Mic, PenTool, Send, Terminal, User } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import PageSpinner from '@/components/PageSpinner';
 import { WhiteboardStudio, FinishQuestionDialog } from '@/components/whiteboard-studio';
-import 'tldraw/tldraw.css';
-import { AnimatePresence } from 'framer-motion';
+import { AIDiagram } from '@/components/whiteboard-studio/AIDiagram';
+import { LatexRenderer } from '@/components/latex-renderer';
+import { VoiceInterviewLive } from '@/components/voice-interview-live';
+import { cn } from '@/lib/utils';
+
+
 import { useSession } from 'next-auth/react';
 
 export default function InterviewPage() {
@@ -57,6 +67,7 @@ function InterviewPageContent() {
   const [pendingQuestionGeneration, setPendingQuestionGeneration] = useState<(() => Promise<void>) | null>(null);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [isWhiteboardStudio, setIsWhiteboardStudio] = useState(false);
+  const [userInput, setUserInput] = useState('');
 
   // Cache management functions
   const CACHE_KEY = 'question-progress-cache';
@@ -336,7 +347,7 @@ function InterviewPageContent() {
       } catch (e: any) {
         if (e.message?.includes('no solution objectives')) {
           setNoMarkscheme(true);
-          toast({ variant: 'destructive', title: 'No Markscheme', description: 'This question has no markscheme objectives.' });
+          toast({ variant: 'destructive', title: 'No Answer Guide', description: 'This question has no answer guide objectives.' });
         } else {
           toast({ variant: 'destructive', title: 'AI Error', description: 'Could not start the interview.' });
         }
@@ -571,7 +582,7 @@ function InterviewPageContent() {
       } catch (e: any) {
         if (e.message?.includes('no solution objectives')) {
           setNoMarkscheme(true);
-          toast({ variant: 'destructive', title: 'No Markscheme', description: 'This question has no markscheme objectives.' });
+          toast({ variant: 'destructive', title: 'No Answer Guide', description: 'This question has no answer guide objectives.' });
         } else {
           toast({ variant: 'destructive', title: 'AI Error', description: 'Could not start the interview.' });
         }
@@ -637,32 +648,41 @@ function InterviewPageContent() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* No Markscheme State */}
+      {noMarkscheme && (
+        <div className="flex items-center justify-center flex-1 p-6">
+          <div className="text-center space-y-2">
+            <p className="text-lg font-bold text-destructive">SIN GUÍA DE RESPUESTAS</p>
+            <p className="text-sm text-muted-foreground">Esta pregunta no se puede intentar sin objetivos de calificación.</p>
+          </div>
+        </div>
+      )}
+
       {/* Whiteboard Studio - Primary Interface */}
-      <AnimatePresence>
-        {isWhiteboardStudio && generatedVariant && (
-          <WhiteboardStudio
-            questionId={questionId}
-            questionText={generatedVariant.questionText}
-            objectives={generatedVariant.solutionObjectives}
-            chatHistory={chatHistory}
-            completedObjectives={completedObjectives}
-            onSendMessage={handleSendMessage}
-            onExit={handleBackClick}
-            isLoading={isLoading}
-            subjectId={subjectId}
-            paperTypeId={paperTypeId}
-            topicId={topicId}
-            onFinishQuestion={handleFinishQuestion}
-            currentScore={completedObjectives.length}
-            previousScore={examQuestion?.score || 0}
-            examQuestionSummary={examQuestion?.summary || ''}
-            onVoiceMessage={handleVoiceMessage}
-            onVoiceEvaluation={handleVoiceEvaluation}
-            diagramDescription={generatedVariant.diagramDescription}
-            accessLevel={accessLevel}
-          />
-        )}
-      </AnimatePresence>
+      {isWhiteboardStudio && generatedVariant && (
+        <WhiteboardStudio
+          key={`studio-${questionId}`}
+          questionId={questionId}
+          questionText={generatedVariant.questionText}
+          objectives={generatedVariant.solutionObjectives}
+          chatHistory={chatHistory}
+          completedObjectives={completedObjectives}
+          onSendMessage={handleSendMessage}
+          onExit={handleBackClick}
+          isLoading={isLoading}
+          subjectId={subjectId}
+          paperTypeId={paperTypeId}
+          topicId={topicId}
+          onFinishQuestion={handleFinishQuestion}
+          currentScore={completedObjectives.length}
+          previousScore={examQuestion?.score || 0}
+          examQuestionSummary={examQuestion?.summary || ''}
+          onVoiceMessage={handleVoiceMessage}
+          onVoiceEvaluation={handleVoiceEvaluation}
+          diagramDescription={generatedVariant.diagramDescription}
+          accessLevel={accessLevel}
+        />
+      )}
 
       {/* Finish Question Dialog */}
       <FinishQuestionDialog
