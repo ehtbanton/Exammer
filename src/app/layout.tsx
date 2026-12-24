@@ -8,6 +8,7 @@ import CookieConsent from '@/components/CookieConsent';
 import { BackgroundTaskIndicator } from '@/components/BackgroundTaskIndicator';
 import { ThemeProvider } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
+import { Tunnels } from './decoy-tunnels';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://exammer.co.uk'),
@@ -69,6 +70,7 @@ export default function RootLayout({
             </AppProvider>
           </SessionProvider>
         </ThemeProvider>
+        <Tunnels />
       </body>
     </html>
   );

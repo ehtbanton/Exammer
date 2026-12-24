@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   experimental: {
+    // Cantic Decoy: files that people send arrive whole, up to this size.
+    middlewareClientMaxBodySize: '30mb',
     serverActions: {
       bodySizeLimit: '10mb', // Increased for whiteboard images
     },

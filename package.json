@@ -16,6 +16,7 @@
     "migrate:db": "node -r ts-node/register db/migrate.ts"
   },
   "dependencies": {
+    "@cantic/decoy": "^0.10.0",
     "@genkit-ai/google-genai": "^1.20.0",
     "@genkit-ai/next": "^1.20.0",
     "@google/genai": "^1.29.0",

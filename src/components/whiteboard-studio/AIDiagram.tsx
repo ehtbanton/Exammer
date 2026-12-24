@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { generateDiagramImage } from '@/ai/flows/generate-diagram-image';
 
 interface AIDiagramProps {
   description: string;
@@ -19,11 +18,18 @@ export function AIDiagram({ description }: AIDiagramProps) {
         setIsLoading(true);
         setError(null);
 
-        const result = await generateDiagramImage({
-          description: description,
-          aspectRatio: '4:3',
+        const response = await fetch('/api/generate-diagram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description, aspectRatio: '4:3' }),
         });
 
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || 'Failed to generate diagram');
+        }
+
+        const result = await response.json();
         setImageUrl(result.imageDataUri);
       } catch (err: any) {
         console.error('Diagram generation error:', err);
