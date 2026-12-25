@@ -8,7 +8,7 @@ import CookieConsent from '@/components/CookieConsent';
 import { BackgroundTaskIndicator } from '@/components/BackgroundTaskIndicator';
 import { ThemeProvider } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { Tunnels } from './decoy-tunnels';
+import { Tunnels } from './maze-tunnels';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://exammer.co.uk'),
